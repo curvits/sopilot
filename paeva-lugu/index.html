@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- Leht ei tohi suhelda ühegi välise aadressiga. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Päeva lugu</title>
+<meta name="description" content="Päeva kõige looväärilisem hetk, paari lausega.">
+<meta name="theme-color" content="#f6f0e2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1b18" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Päeva lugu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="tana">
+  <div class="day">
+    <label class="date">
+      <span id="date-text"></span>
+      <input type="date" id="date" aria-label="Kirje kuupäev">
+    </label>
+    <button type="button" class="quiet" id="day-toggle">Eile</button>
+  </div>
+
+  <h1><label for="text" id="question"></label></h1>
+  <p id="prompt" aria-live="polite" hidden></p>
+
+  <textarea id="text" rows="5" lang="et" autocapitalize="sentences" autocomplete="off" spellcheck="true"></textarea>
+  <p id="status" role="status"></p>
+
+  <button type="button" class="primary" id="save">Salvesta</button>
+  <button type="button" class="quiet wide" id="help">Ma ei tea, mida kirjutada</button>
+
+  <section id="day-entries" hidden>
+    <h2>Juba kirjas</h2>
+    <ul></ul>
+  </section>
+</main>
+</body>
+</html>

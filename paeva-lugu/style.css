@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light dark;
+  --paper: #f6f0e2;
+  --sheet: #fdfaf1;
+  --rule: #ddd8cb;
+  --ink: #2c2a28;
+  --soft: #69625a;
+  --accent: #2f4d6e;
+  --on-accent: #fdfaf1;
+  --serif: ui-serif, "Iowan Old Style", Georgia, "Noto Serif", serif;
+  --line: 2.1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1d1b18;
+    --sheet: #262320;
+    --rule: #3a3631;
+    --ink: #ece5d8;
+    --soft: #aba297;
+    --accent: #a9c3dd;
+    --on-accent: #1a2430;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.125rem/1.5 var(--serif);
+}
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+}
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:active { opacity: .7; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.day { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--soft);
+  cursor: pointer;
+}
+#date-text { border-bottom: 1px solid currentColor; }
+.date:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: .25rem; }
+/* Päris kuupäevaväli katab teksti, et puudutus avaks telefoni enda kalendri. */
+.date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 1rem; cursor: pointer; }
+
+h1 { margin: .75rem 0 1rem; font-size: 1.5rem; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+#prompt { margin-bottom: 1rem; color: var(--accent); font-size: 1.25rem; font-style: italic; line-height: 1.35; }
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--line) * 5 + 1rem);
+  padding: .5rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  /* Märkmiku read kerivad koos tekstiga. */
+  background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) local 0 .25rem, var(--sheet);
+  font-size: 1.25rem;
+  line-height: var(--line);
+  resize: none;
+}
+textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
+
+#status { min-height: 2rem; padding: .25rem 0; color: var(--soft); font-size: 1rem; }
+#status.error { color: inherit; font-weight: 600; }
+
+.primary {
+  width: 100%;
+  min-height: 3.75rem;
+  border: 0;
+  border-radius: .75rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.25rem;
+}
+.quiet { min-height: 3rem; padding: 0 .75rem; border: 0; background: none; color: var(--accent); }
+.wide { width: 100%; min-height: 3.5rem; margin-top: .5rem; }
+
+section { margin-top: 1.5rem; }
+h2 { color: var(--soft); font-size: 1rem; font-weight: 500; }
+ul { padding: 0; list-style: none; }
+li { padding: .75rem 0; border-bottom: 1px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; }
