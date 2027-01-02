@@ -33,10 +33,10 @@ body {
 main {
   max-width: 34rem;
   margin: 0 auto;
-  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(6.5rem + env(safe-area-inset-bottom));
 }
-button, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, textarea, input { font: inherit; color: inherit; }
+button, a { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:active { opacity: .7; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
@@ -49,7 +49,7 @@ button:active { opacity: .7; }
   color: var(--soft);
   cursor: pointer;
 }
-#date-text { border-bottom: 1px solid currentColor; }
+.date span { border-bottom: 1px solid currentColor; }
 .date:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: .25rem; }
 /* Päris kuupäevaväli katab teksti, et puudutus avaks telefoni enda kalendri. */
 .date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 1rem; cursor: pointer; }
@@ -72,8 +72,8 @@ textarea {
 }
 textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
 
-#status { min-height: 2rem; padding: .25rem 0; color: var(--soft); font-size: 1rem; }
-#status.error { color: inherit; font-weight: 600; }
+#status, .note { min-height: 2rem; padding: .25rem 0; color: var(--soft); font-size: 1rem; }
+#status.error, .note.error { color: inherit; font-weight: 600; }
 
 .primary {
   width: 100%;
@@ -84,10 +84,94 @@ textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
   color: var(--on-accent);
   font-size: 1.25rem;
 }
-.quiet { min-height: 3rem; padding: 0 .75rem; border: 0; background: none; color: var(--accent); }
+.quiet { white-space: nowrap; min-height: 3rem; padding: 0 .75rem; border: 0; background: none; color: var(--accent); }
 .wide { width: 100%; min-height: 3.5rem; margin-top: .5rem; }
 
 section { margin-top: 1.5rem; }
 h2 { color: var(--soft); font-size: 1rem; font-weight: 500; }
 ul { padding: 0; list-style: none; }
 li { padding: .75rem 0; border-bottom: 1px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+a { color: var(--accent); }
+.soft { color: var(--soft); font-size: 1rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#reminder { margin-top: .5rem; text-align: center; }
+#reminder a { display: inline-block; padding: .5rem; }
+
+nav {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  /* Viivitus hoiab ära, et riba ilmuks nupuvajutuse hetkel sõrme alla. */
+  transition: visibility 0s .3s;
+}
+nav a {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  max-width: 11rem;
+  min-height: 3.75rem;
+  color: var(--soft);
+  text-decoration: none;
+}
+nav a[aria-current] { color: var(--accent); box-shadow: inset 0 3px var(--accent); }
+/* Kirjutamise ajal jääb klaviatuuri kohale rohkem ruumi. */
+body:has(textarea:focus) nav { visibility: hidden; transition-delay: 0s; }
+
+input[type="search"], input[type="text"] {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  background: var(--sheet);
+}
+::placeholder { color: var(--soft); opacity: 1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.chips button {
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 1.5rem;
+  background: none;
+}
+.chips button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+.entry { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--rule); }
+.entry .open { color: inherit; text-decoration: none; min-width: 0; }
+.entry .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry .develop { grid-column: 1 / -1; justify-self: start; padding: .7rem 0; }
+.star { width: 3rem; height: 3rem; padding: .6rem; border: 0; background: none; color: var(--accent); }
+.star svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.star[aria-pressed="true"] svg { fill: currentColor; }
+
+.back { display: inline-flex; align-items: center; min-height: 3rem; padding-right: 1rem; }
+.button { display: grid; place-items: center; text-decoration: none; }
+.outline { width: 100%; min-height: 3.5rem; margin-top: .75rem; border: 1px solid var(--accent); border-radius: .75rem; background: none; color: var(--accent); }
+blockquote { margin: .5rem 0 1rem; padding: .75rem 1rem; border: 1px solid var(--rule); border-radius: .5rem; background: var(--sheet); white-space: pre-wrap; overflow-wrap: anywhere; }
+#story-fields label { display: block; margin: 1.25rem 0 .5rem; }
+#story-fields textarea { min-height: calc(var(--line) * 2 + 1rem); }
+
+#seaded section { margin-top: 2rem; }
+#seaded h2 { margin-bottom: .5rem; color: var(--ink); font-size: 1.25rem; }
+#last-backup { margin: .5rem 0 1rem; }
+.row, #tag-list li { display: flex; gap: .5rem; padding: .25rem 0; border: 0; }
+
+dialog {
+  width: min(calc(100% - 2.5rem), 26rem);
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: .75rem;
+  background: var(--sheet);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+#dialog-text { margin-bottom: .75rem; overflow-wrap: anywhere; }
+/* Salvestamise teade püsib nähtaval ka pika lehe keskel kirjutades. */
+#develop-status { position: sticky; bottom: 0; background: var(--paper); }

@@ -1,4 +1,7 @@
 import { getDraft, setDraft, entriesOn, addEntry } from './db.js';
+import { $, localDay, formatDay, grow, openPicker } from './ui.js';
+import { showList, showEntry, showDevelop } from './stories.js';
+import { showSettings, backupIsDue } from './settings.js';
 
 const PROMPTS = [
   'Mis mind täna üllatas?',
@@ -7,26 +10,9 @@ const PROMPTS = [
   'Millal tundsin midagi, mida ei oodanud?',
   'Millest sain täna aru?',
 ];
-const WEEKDAYS = ['Pühapäev', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', 'Laupäev'];
-const MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
-
-const $ = id => document.getElementById(id);
 const text = $('text'), dateInput = $('date'), status = $('status');
 
 let date, today, saving = false;
-
-// Kohalik kuupäev kujul AAAA-KK-PP. toISOString annaks õhtul vale päeva.
-function localDay(offset = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-}
-
-function formatDay(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  const year = y === Number(today.slice(0, 4)) ? '' : ` ${y}`;
-  return `${WEEKDAYS[new Date(y, m - 1, d).getDay()]}, ${d}. ${MONTHS[m - 1]}${year}`;
-}
 
 function say(message, isError = false) {
   status.textContent = message;
@@ -36,11 +22,6 @@ function say(message, isError = false) {
 function fail(err) {
   console.error(err);
   say('Salvestamine ei õnnestunud. Kopeeri tekst igaks juhuks ja proovi uuesti.', true);
-}
-
-function grow() {
-  if (!text.value) text.style.height = '';
-  else if (text.scrollHeight > text.clientHeight) text.style.height = `${text.scrollHeight + 2}px`;
 }
 
 async function showDay(day) {
@@ -76,11 +57,11 @@ function changeDay(day) {
 }
 
 text.addEventListener('input', () => {
-  grow();
+  grow(text);
   saveDraft().catch(fail);
 });
 
-dateInput.addEventListener('click', () => { try { dateInput.showPicker(); } catch { /* avaneb ise */ } });
+openPicker(dateInput);
 dateInput.addEventListener('change', () => changeDay(dateInput.value));
 $('day-toggle').addEventListener('click', () => changeDay(date === localDay() ? localDay(-1) : localDay()));
 
@@ -100,11 +81,12 @@ $('save').addEventListener('click', async () => {
     await addEntry(date, value);
     text.value = '';
     text.blur();
-    grow();
+    grow(text);
     $('prompt').hidden = true;
     say('Kirjas.');
     navigator.storage?.persist?.().catch(() => {});
     await showDay(date);
+    await showReminder();
   } catch (err) {
     fail(err);
   } finally {
@@ -113,22 +95,67 @@ $('save').addEventListener('click', async () => {
   }
 });
 
+async function showReminder() {
+  $('reminder').hidden = !await backupIsDue();
+}
+
+async function showToday() {
+  if (!text.value) say('');
+  await showDay(text.value ? date : undefined);
+  await showReminder();
+}
+
 // Kui rakendus jäi eilsest avatuks ja midagi pole pooleli, avaneb uus päev.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || today === localDay()) return;
-  if (!text.value) say('');
-  showDay(text.value ? date : undefined).catch(fail);
+  if (document.visibilityState === 'visible' && today !== localDay()) showToday().catch(fail);
 });
 
-async function start() {
-  await showDay();
+async function loadDraft() {
   const draft = await getDraft();
   // Kui jõudsid juba kirjutama hakata, jääb alles see, mida parajasti kirjutad.
   if (!draft || text.value) return;
   text.value = draft.text;
-  grow();
   say('Mustand on alles');
   await showDay(draft.date);
+  grow(text);
+}
+
+const VIEWS = {
+  tana: showToday,
+  lood: showList,
+  lugu: showEntry,
+  arenda: showDevelop,
+  seaded: () => showSettings(loadDraft),
+};
+let current = 'tana', listScroll = 0;
+
+async function route() {
+  const [, name, id] = location.hash.split('/');
+  const next = Object.hasOwn(VIEWS, name) ? name : 'tana';
+  const from = current;
+  if (from === 'lood') listScroll = scrollY;
+  current = next;
+  const hash = location.hash;
+  const ok = await VIEWS[next](id);
+  if (hash !== location.hash) return;
+  // Kustutatud või tundmatu kirje aadressilt läheme tagasi nimekirja.
+  if (ok === false) return location.replace('#/lood');
+  for (const view of document.querySelectorAll('main')) view.hidden = view.id !== next;
+  const tab = next === 'lugu' || next === 'arenda' ? 'lood' : next;
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === `#/${tab}`) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  for (const area of $(next).querySelectorAll('textarea')) grow(area);
+  scrollTo(0, next === 'lood' && (from === 'lugu' || from === 'arenda') ? listScroll : 0);
+}
+
+history.scrollRestoration = 'manual';
+addEventListener('hashchange', () => route().catch(fail));
+
+async function start() {
+  await route();
+  await loadDraft();
 }
 
 start().catch(err => {

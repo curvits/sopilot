@@ -35,10 +35,88 @@
   <button type="button" class="primary" id="save">Salvesta</button>
   <button type="button" class="quiet wide" id="help">Ma ei tea, mida kirjutada</button>
 
+  <p id="reminder" class="soft" hidden>Viimasest varukoopiast on üle 30 päeva. <a href="#/seaded">Tee varukoopia</a></p>
+
   <section id="day-entries" hidden>
     <h2>Juba kirjas</h2>
     <ul></ul>
   </section>
 </main>
+
+<main id="lood" hidden>
+  <h1>Lood</h1>
+  <input type="search" id="search" placeholder="Otsi lugudest" aria-label="Otsi lugudest" autocomplete="off">
+  <div class="chips" id="filters"></div>
+  <p id="empty" class="soft" hidden></p>
+  <div id="list"></div>
+</main>
+
+<main id="lugu" hidden>
+  <a class="back" href="#/lood">Tagasi</a>
+  <h1 class="visually-hidden">Muuda lugu</h1>
+  <div class="day">
+    <label class="date">
+      <span id="edit-date-text"></span>
+      <input type="date" id="edit-date" aria-label="Kirje kuupäev">
+    </label>
+    <button type="button" class="star" id="edit-star"></button>
+  </div>
+  <textarea id="edit-text" aria-label="Loo tekst" rows="5" lang="et" autocapitalize="sentences" autocomplete="off" spellcheck="true"></textarea>
+  <p id="edit-status" class="note" role="status"></p>
+  <a class="button primary" id="develop" hidden>Arenda lugu</a>
+  <section>
+    <h2>Sildid</h2>
+    <div class="chips" id="edit-tags"></div>
+  </section>
+  <button type="button" class="quiet wide" id="delete">Kustuta lugu</button>
+</main>
+
+<main id="arenda" hidden>
+  <a class="back" id="develop-back">Tagasi</a>
+  <h1>Arenda lugu</h1>
+  <p class="soft" id="develop-date"></p>
+  <blockquote id="develop-text"></blockquote>
+  <div id="story-fields"></div>
+  <p id="develop-status" class="note" role="status"></p>
+</main>
+
+<main id="seaded" hidden>
+  <h1>Seaded</h1>
+  <section>
+    <h2>Varukoopia</h2>
+    <p>Lood on ainult selles seadmes. Varukoopiast saad need tagasi, kui telefon kaob või vahetub.</p>
+    <p class="soft" id="last-backup"></p>
+    <button type="button" class="primary" id="backup">Tee varukoopia</button>
+    <button type="button" class="outline" id="restore">Taasta varukoopiast</button>
+    <input type="file" id="restore-file" accept=".json,application/json" hidden>
+    <p id="backup-status" class="note" role="status"></p>
+  </section>
+  <section>
+    <h2>Obsidian</h2>
+    <p>Iga lugu eraldi Markdowni failina, kõik koos ühes ZIP-failis.</p>
+    <button type="button" class="outline" id="export">Ekspordi Markdownina</button>
+    <p id="export-status" class="note" role="status"></p>
+  </section>
+  <section>
+    <h2>Sildid</h2>
+    <ul id="tag-list"></ul>
+    <div class="row">
+      <input type="text" id="new-tag" placeholder="Uus silt" aria-label="Uus silt" maxlength="40" autocomplete="off">
+      <button type="button" class="quiet" id="add-tag">Lisa</button>
+    </div>
+    <p id="tag-status" class="note" role="status"></p>
+  </section>
+</main>
+
+<nav aria-label="Vaated">
+  <a href="#/tana">Täna</a>
+  <a href="#/lood">Lood</a>
+  <a href="#/seaded">Seaded</a>
+</nav>
+
+<dialog id="dialog" aria-labelledby="dialog-text">
+  <p id="dialog-text"></p>
+  <div id="dialog-buttons"></div>
+</dialog>
 </body>
 </html>

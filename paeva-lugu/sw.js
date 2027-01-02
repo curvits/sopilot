@@ -1,7 +1,7 @@
 // Muuda versiooni alati, kui mõni allolev fail muutub.
 const PREFIX = 'paeva-lugu-';
-const CACHE = PREFIX + 'v1';
-const FILES = ['./', 'style.css', 'app.js', 'db.js', 'manifest.webmanifest',
+const CACHE = PREFIX + 'v2';
+const FILES = ['./', 'style.css', 'app.js', 'db.js', 'ui.js', 'stories.js', 'settings.js', 'files.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
