@@ -147,6 +147,8 @@ for (const [key, question] of Object.entries(STORY)) {
   const area = el('textarea', { id: `story-${key}`, rows: 2, lang: 'et', autocapitalize: 'sentences', spellcheck: true });
   area.addEventListener('input', () => {
     grow(area);
+    // Teade on alati selle välja all, mida parajasti täidetakse.
+    if (area.nextElementSibling !== $('develop-status')) area.after($('develop-status'));
     save({ story: { [key]: area.value } }, $('develop-status'));
   });
   $('story-fields').append(el('label', { htmlFor: area.id, textContent: question }), area);

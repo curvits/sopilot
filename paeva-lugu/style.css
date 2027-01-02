@@ -173,5 +173,3 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 #dialog-text { margin-bottom: .75rem; overflow-wrap: anywhere; }
-/* Salvestamise teade püsib nähtaval ka pika lehe keskel kirjutades. */
-#develop-status { position: sticky; bottom: 0; background: var(--paper); }
